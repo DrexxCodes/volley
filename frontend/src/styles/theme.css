@@ -1,0 +1,79 @@
+/* Color tokens. The dark theme is the default; data-theme on <html> switches. */
+:root,
+:root[data-theme='dark'] {
+  --primary: #16a34a;
+  --primary-hover: #15803d;
+  --primary-bright: #22c55e;
+  --accent-light: #f0fdf4;
+  --bg: #0b0f0d;
+  --panel: #111815;
+  --raised: #16201b;
+  --hover: #1a2620;
+  --border: #1f2a24;
+  --border-strong: #2c3b33;
+  --text: #e6f0ea;
+  --muted: #8aa395;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --info: #3b82f6;
+  --ok: #22c55e;
+  --on-primary: #ffffff;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+  --selection: rgba(34, 197, 94, 0.28);
+  --mark: rgba(245, 158, 11, 0.4);
+  --m-get: #22c55e;
+  --m-post: #f59e0b;
+  --m-put: #3b82f6;
+  --m-patch: #a855f7;
+  --m-delete: #ef4444;
+  --m-head: #5eead4;
+  --m-options: #94a3b8;
+  --m-ws: #ec4899;
+  --m-sse: #06b6d4;
+  --m-other: #8aa395;
+  --tok-key: #7dd3fc;
+  --tok-str: #86efac;
+  --tok-num: #fbbf24;
+  --tok-bool: #c4b5fd;
+  --tok-null: #f87171;
+  --tok-tag: #7dd3fc;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --primary: #16a34a;
+  --primary-hover: #15803d;
+  --primary-bright: #22c55e;
+  --bg: #f6f8f7;
+  --panel: #ffffff;
+  --raised: #eef3f0;
+  --hover: #e6efe9;
+  --border: #dbe4de;
+  --border-strong: #c3d0c8;
+  --text: #10231a;
+  --muted: #5c7468;
+  --danger: #dc2626;
+  --warn: #b45309;
+  --info: #2563eb;
+  --ok: #15803d;
+  --shadow: 0 10px 40px rgba(16, 35, 26, 0.18);
+  --selection: rgba(22, 163, 74, 0.22);
+  --mark: rgba(245, 158, 11, 0.45);
+  --m-get: #15803d;
+  --m-post: #b45309;
+  --m-put: #2563eb;
+  --m-patch: #7e22ce;
+  --m-delete: #dc2626;
+  --m-head: #0f766e;
+  --m-options: #475569;
+  --m-ws: #be185d;
+  --m-sse: #0e7490;
+  --m-other: #5c7468;
+  --tok-key: #0369a1;
+  --tok-str: #15803d;
+  --tok-num: #b45309;
+  --tok-bool: #7e22ce;
+  --tok-null: #b91c1c;
+  --tok-tag: #0369a1;
+  color-scheme: light;
+}

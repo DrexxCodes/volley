@@ -1,0 +1,17 @@
+# Build output
+build/bin/
+frontend/dist/*
+!frontend/dist/.gitkeep
+frontend/node_modules/
+frontend/wailsjs/
+
+# Local-only workspace files (secrets, caches)
+*.local.json
+history.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

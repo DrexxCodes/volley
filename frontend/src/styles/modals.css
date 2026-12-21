@@ -1,0 +1,22 @@
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 24px; animation: fade-in 0.12s ease-out; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.modal { max-width: 100%; max-height: 100%; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow); }
+.modal-tall { height: min(720px, 100%); }
+.modal-head { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.modal-title { flex: 1; margin: 0; font-size: 1.05em; }
+.modal-body { padding: 16px; overflow: auto; flex: 1; min-height: 0; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+.modal-text { margin: 0; line-height: 1.5; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 12px; align-items: end; }
+.form-grid .span2 { grid-column: 1 / -1; }
+.env-layout { display: grid; grid-template-columns: 200px 1fr; gap: 16px; height: 100%; }
+.env-list { display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--border); padding-right: 12px; overflow: auto; }
+.env-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; text-align: left; background: none; border: none; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.env-item:hover { background: var(--hover); }
+.env-item.active { background: var(--raised); color: var(--primary-bright); }
+.env-editor { display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: auto; }
+.dropzone { border: 2px dashed var(--border-strong); border-radius: 10px; padding: 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: border-color 0.12s, background 0.12s; }
+.dropzone.drag { border-color: var(--primary-bright); background: var(--selection); }
+.dropzone p { margin: 0; color: var(--muted); }
+.mock-route { border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+.mock-detail { padding: 8px 0 4px 26px; }
