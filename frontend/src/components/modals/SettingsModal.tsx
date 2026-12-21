@@ -7,6 +7,7 @@ import { loadWorkspace, updateSettings, workspaceStore } from '../../store/works
 import { Select } from '../common/Select'
 import { Tabs } from '../common/Tabs'
 import { Modal } from './Modal'
+import { UpdatesPanel } from './UpdatesPanel'
 
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const current = useStore(workspaceStore, (s) => s.settings)
@@ -41,7 +42,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       }
     >
       <Tabs
-        tabs={[{ id: 'general', label: 'General' }, { id: 'network', label: 'Network' }]}
+        tabs={[{ id: 'general', label: 'General' }, { id: 'network', label: 'Network' }, { id: 'updates', label: 'Updates' }]}
         active={tab}
         onChange={setTab}
       />
@@ -80,6 +81,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           </label>
         </div>
       )}
+      {tab === 'updates' && <UpdatesPanel />}
       {tab === 'network' && (
         <div className="form-grid">
           <label className="field">

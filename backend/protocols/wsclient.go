@@ -20,6 +20,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"volley/backend/httpengine"
 )
 
 const (
@@ -65,7 +67,7 @@ func dialWS(ctx context.Context, rawURL string, headers http.Header, tlsCfg *tls
 		}
 	}
 	d := &net.Dialer{Timeout: timeout}
-	raw, err := d.DialContext(ctx, "tcp", host)
+	raw, err := httpengine.DialContext(d)(ctx, "tcp", host)
 	if err != nil {
 		return nil, nil, err
 	}

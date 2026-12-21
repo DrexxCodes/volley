@@ -25,6 +25,7 @@ import type {
   Settings,
   SnippetLanguage,
   TreeNode,
+  UpdateInfo,
 } from '../types/models'
 
 type Method = (...args: unknown[]) => Promise<unknown>
@@ -63,6 +64,8 @@ async function call<T>(method: string, ...args: unknown[]): Promise<T> {
 
 export const api = {
   appInfo: () => call<AppInfo>('AppInfo'),
+  checkForUpdate: () => call<UpdateInfo>('CheckForUpdate'),
+  installUpdate: () => call<string>('InstallUpdate'),
 
   // Sending. `path` is the saved request path ('' for drafts) and is used to
   // resolve inherited headers, auth and variables. `runId` is a unique id the
@@ -146,7 +149,10 @@ export const api = {
 //   loadtest:progress LoadProgress   about once per second during a load test
 //   mock:log          MockLog        every request the mock server receives
 //   stream:event      StreamEvent    WebSocket and SSE session activity
-export type EventName = 'runner:progress' | 'loadtest:progress' | 'mock:log' | 'stream:event'
+export type EventName =
+  | 'update:progress'
+  | 'update:installing'
+  | 'runner:progress' | 'loadtest:progress' | 'mock:log' | 'stream:event'
 
 export function onEvent<T>(name: EventName, cb: (data: T) => void): () => void {
   const rt = window.runtime

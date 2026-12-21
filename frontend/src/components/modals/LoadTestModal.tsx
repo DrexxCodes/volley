@@ -11,11 +11,13 @@ import { listRequests } from '../../utils/tree'
 import { LineChart } from '../common/LineChart'
 import { Select } from '../common/Select'
 import { Modal } from './Modal'
+import { hasAcceptedLoadTestTerms, LoadTestAgreement } from './LoadTestAgreement'
 import { Stat } from './RunnerModal'
 
 const TAB_TARGET = '__tab__'
 
 export function LoadTestModal({ path, tabId, onClose }: { path?: string; tabId?: string; onClose: () => void }) {
+  const [agreed, setAgreed] = useState(hasAcceptedLoadTestTerms)
   const tree = useStore(workspaceStore, (s) => s.tree)
   const requests = listRequests(tree)
   const tab = tabId ? getTab(tabId) : undefined
@@ -58,6 +60,8 @@ export function LoadTestModal({ path, tabId, onClose }: { path?: string; tabId?:
   const series = result?.series ?? []
   const rpsValues = result ? series.map((s) => s.count) : progress.map((p) => p.rps)
   const latValues = result ? series.map((s) => s.avgMs) : progress.map((p) => p.avgMs)
+
+  if (!agreed) return <LoadTestAgreement onAccept={() => setAgreed(true)} onClose={onClose} />
 
   return (
     <Modal

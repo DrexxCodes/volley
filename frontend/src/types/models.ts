@@ -451,3 +451,11 @@ export interface StreamEvent {
   error?: string
   time: number
 }
+
+export interface UpdateInfo {
+  current: string
+  latest: string
+  available: boolean
+  notes: string
+  url: string
+}

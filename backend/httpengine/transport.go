@@ -54,7 +54,7 @@ func ProxyFunc(o Options) (func(*http.Request) (*url.URL, error), error) {
 		}
 		return http.ProxyURL(u), nil
 	default:
-		return http.ProxyFromEnvironment, nil
+		return bypassLocalhost(http.ProxyFromEnvironment), nil
 	}
 }
 
@@ -71,7 +71,7 @@ func NewTransport(o Options) (*http.Transport, error) {
 	dialer := &net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}
 	return &http.Transport{
 		Proxy:                 proxy,
-		DialContext:           dialer.DialContext,
+		DialContext:           DialContext(dialer),
 		TLSClientConfig:       tlsCfg,
 		ForceAttemptHTTP2:     true,
 		MaxIdleConns:          256,

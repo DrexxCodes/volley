@@ -24,7 +24,8 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
-const version = "0.1.0"
+// version is overridden at release time with -ldflags "-X main.version=...".
+var version = "0.1.0"
 
 // ctxBox lets the backend callbacks use the Wails context once it exists.
 type ctxBox struct{ ctx context.Context }
@@ -51,6 +52,11 @@ func main() {
 		Emit: func(name string, data any) {
 			if b := wctx.Load(); b != nil {
 				runtime.EventsEmit(b.ctx, name, data)
+			}
+		},
+		Quit: func() {
+			if b := wctx.Load(); b != nil {
+				runtime.Quit(b.ctx)
 			}
 		},
 		OpenURL: func(url string) error {

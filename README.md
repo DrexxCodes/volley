@@ -110,3 +110,5 @@ make typecheck        # strict TypeScript check of the UI
 ## License and credits
 
 Developed by Drexx Technologies.
+
+Released under the [MIT License](LICENSE). See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
