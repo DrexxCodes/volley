@@ -25,6 +25,7 @@ import (
 // Options configures a Service.
 type Options struct {
 	Version          string
+	Changelog        string // CHANGELOG.md, bundled for the What's new window
 	Quit             func() // closes the app so an update can install
 	ConfigDir        string // settings.json and history.json live here
 	DefaultWorkspace string // used until the user picks another folder

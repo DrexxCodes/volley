@@ -65,6 +65,7 @@ async function call<T>(method: string, ...args: unknown[]): Promise<T> {
 export const api = {
   appInfo: () => call<AppInfo>('AppInfo'),
   checkForUpdate: () => call<UpdateInfo>('CheckForUpdate'),
+  releaseNotes: () => call<string>('ReleaseNotes'),
   installUpdate: () => call<string>('InstallUpdate'),
 
   // Sending. `path` is the saved request path ('' for drafts) and is used to

@@ -2,6 +2,18 @@
 
 All notable changes to Volley are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-21
+
+### fix
+- Update checks no longer fail with "403 Forbidden" when GitHub’s API rate limit is used up ([backend/updater/updater.go](https://github.com/DrexxCodes/volley/blob/main/backend/updater/updater.go))
+
+### feat
+- A “What’s new” window after installing a new version ([WhatsNewModal.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/modals/WhatsNewModal.tsx))
+- View the full changelog on GitHub from Settings → Updates ([UpdatesPanel.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/modals/UpdatesPanel.tsx))
+
+### updt
+- The Windows setup file now uses the Volley logo as its icon ([installer/volley.iss](https://github.com/DrexxCodes/volley/blob/main/installer/volley.iss))
+
 ## [0.2.0] - 2026-12-21
 
 ### feat

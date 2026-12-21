@@ -8,6 +8,7 @@ import { initStreams } from './store/streams'
 import { openDraftTab, tabsStore } from './store/tabs'
 import { loadWorkspace, workspaceStore } from './store/workspace'
 import { Spinner } from './components/common/Spinner'
+import { WhatsNewModal } from './components/modals/WhatsNewModal'
 import logoUrl from './assets/volley-logo.svg'
 
 export function App() {
@@ -50,6 +51,7 @@ function Ready() {
         <div className="banner-warn">Could not load the workspace: {loadError}</div>
       )}
       <AppShell />
+      <WhatsNewModal />
     </>
   )
 }

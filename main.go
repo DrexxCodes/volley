@@ -24,6 +24,9 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+//go:embed CHANGELOG.md
+var changelog string
+
 // version is overridden at release time with -ldflags "-X main.version=...".
 var version = "0.1.0"
 
@@ -46,6 +49,7 @@ func main() {
 
 	svc, err := api.New(api.Options{
 		Version:          version,
+		Changelog:        changelog,
 		ConfigDir:        filepath.Join(configDir, "Volley"),
 		DefaultWorkspace: filepath.Join(home, "Volley"),
 		Scripter:         scripting.New(),

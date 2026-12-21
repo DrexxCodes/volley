@@ -2,26 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, onEvent, openExternal } from '../../bridge/api'
 import type { UpdateInfo } from '../../types/models'
 import { errMsg } from '../../store/toasts'
-
-// Turns [text](https://…) in release notes into links that open in the browser.
-function renderNotes(notes: string) {
-  return notes.split(/(\[[^\]]+\]\(https:\/\/[^)\s]+\))/).map((part, i) => {
-    const m = /^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/.exec(part)
-    if (!m) return part
-    return (
-      <a
-        key={i}
-        href={m[2]}
-        onClick={(e) => {
-          e.preventDefault()
-          openExternal(m[2])
-        }}
-      >
-        {m[1]}
-      </a>
-    )
-  })
-}
+import { CHANGELOG_URL, ReleaseNotes } from './ReleaseNotes'
 
 export function UpdatesPanel() {
   const [current, setCurrent] = useState('')
@@ -104,9 +85,18 @@ export function UpdatesPanel() {
           <span className="hint span2">
             Save your open requests first. Volley closes and restarts to finish the update.
           </span>
-          {info.notes && <pre className="mono span2" style={{ whiteSpace: 'pre-wrap', maxHeight: 180, overflow: 'auto' }}>{renderNotes(info.notes)}</pre>}
+          {info.notes && (
+            <div className="span2" style={{ maxHeight: 180, overflow: 'auto' }}>
+              <ReleaseNotes notes={info.notes} />
+            </div>
+          )}
         </>
       )}
+      <div className="span2">
+        <button type="button" className="btn btn-sm" onClick={() => openExternal(CHANGELOG_URL)}>
+          View changelog on GitHub
+        </button>
+      </div>
       {message && <span className="hint span2" role="status">{message}</span>}
     </div>
   )

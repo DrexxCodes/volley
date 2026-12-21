@@ -13,6 +13,8 @@ DefaultGroupName=Volley
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+; Wails generates this from build\appicon.png (the Volley logo).
+SetupIconFile=..\build\windows\icon.ico
 OutputDir=..\dist
 OutputBaseFilename=volley-{#AppVersion}-windows-amd64-setup
 Compression=lzma2

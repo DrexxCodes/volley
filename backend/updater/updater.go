@@ -5,7 +5,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -18,20 +17,22 @@ import (
 )
 
 const (
-	latestURL = "https://api.github.com/repos/DrexxCodes/volley/releases/latest"
-	sumsName  = "SHA256SUMS.txt"
+	// The website endpoints are used instead of api.github.com, which allows
+	// only 60 anonymous requests an hour per IP address.
+	repoURL  = "https://github.com/DrexxCodes/volley"
+	rawURL   = "https://raw.githubusercontent.com/DrexxCodes/volley"
+	sumsName = "SHA256SUMS.txt"
 )
 
 type asset struct {
-	Name string `json:"name"`
-	URL  string `json:"browser_download_url"`
+	Name string
+	URL  string
 }
 
 type release struct {
-	Tag    string  `json:"tag_name"`
-	Notes  string  `json:"body"`
-	Page   string  `json:"html_url"`
-	Assets []asset `json:"assets"`
+	Tag    string
+	Page   string
+	Assets []asset
 }
 
 // Info is what the UI shows after a check.
@@ -63,14 +64,70 @@ func get(ctx context.Context, url string) (*http.Response, error) {
 	return res, nil
 }
 
+// latest reads the newest release tag from where /releases/latest redirects.
 func latest(ctx context.Context) (release, error) {
 	var r release
-	res, err := get(ctx, latestURL)
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, repoURL+"/releases/latest", nil)
 	if err != nil {
 		return r, err
 	}
+	req.Header.Set("User-Agent", "Volley-Updater")
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}}
+	res, err := client.Do(req)
+	if err != nil {
+		return r, fmt.Errorf("cannot reach GitHub: %w", err)
+	}
+	res.Body.Close()
+	_, tag, ok := strings.Cut(res.Header.Get("Location"), "/releases/tag/")
+	if !ok || tag == "" {
+		if res.StatusCode >= http.StatusBadRequest {
+			return r, fmt.Errorf("GitHub replied %s", res.Status)
+		}
+		return r, errors.New("no published release found")
+	}
+	r.Tag = tag
+	r.Page = repoURL + "/releases/tag/" + tag
+	version := strings.TrimPrefix(tag, "v")
+	names := []string{sumsName}
+	for _, goos := range []string{"windows", "darwin", "linux"} {
+		names = append(names, "volley-"+version+suffix(goos))
+	}
+	for _, n := range names {
+		r.Assets = append(r.Assets, asset{Name: n, URL: repoURL + "/releases/download/" + tag + "/" + n})
+	}
+	return r, nil
+}
+
+// notes returns the CHANGELOG.md section for the tag, or "" if unavailable.
+func notes(ctx context.Context, tag string) string {
+	res, err := get(ctx, rawURL+"/"+tag+"/CHANGELOG.md")
+	if err != nil {
+		return ""
+	}
 	defer res.Body.Close()
-	return r, json.NewDecoder(res.Body).Decode(&r)
+	data, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+	if err != nil {
+		return ""
+	}
+	return Section(string(data), strings.TrimPrefix(tag, "v"))
+}
+
+// Section returns the CHANGELOG.md entry for a version, without its heading.
+func Section(changelog, version string) string {
+	var out []string
+	found := false
+	for _, line := range strings.Split(strings.ReplaceAll(changelog, "\r\n", "\n"), "\n") {
+		if strings.HasPrefix(line, "## ") {
+			found = strings.Contains(line, "["+version+"]")
+			continue
+		}
+		if found {
+			out = append(out, line)
+		}
+	}
+	return strings.TrimSpace(strings.Join(out, "\n"))
 }
 
 // newer reports whether version a is higher than b (major.minor.patch).
@@ -104,7 +161,7 @@ func Check(ctx context.Context, current string) (Info, error) {
 		Current:   current,
 		Latest:    strings.TrimPrefix(r.Tag, "v"),
 		Available: newer(r.Tag, current),
-		Notes:     r.Notes,
+		Notes:     notes(ctx, r.Tag),
 		URL:       r.Page,
 	}, nil
 }

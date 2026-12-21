@@ -12,6 +12,11 @@ import (
 
 var installing atomic.Bool
 
+// ReleaseNotes returns the bundled changelog entry for the running version.
+func (s *Service) ReleaseNotes() string {
+	return updater.Section(s.opts.Changelog, s.opts.Version)
+}
+
 // CheckForUpdate looks for a newer release on GitHub.
 func (s *Service) CheckForUpdate() (updater.Info, error) {
 	return updater.Check(context.Background(), s.opts.Version)
