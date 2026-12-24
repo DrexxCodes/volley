@@ -98,8 +98,9 @@ function Detail({ e, busy, onReplay }: { e: MirrorEntry; busy: boolean; onReplay
   const m = side === 'request' ? e.request : e.response
   const at = e.uri.indexOf('?')
   const query = side === 'request' && at >= 0 ? pairs(e.uri.slice(at + 1)) : []
-  const headers = m.headers.map((h) => ({ ...h, enabled: true }))
-  const type = m.headers.find((h) => h.key.toLowerCase() === 'content-type')?.value ?? ''
+  const waiting = side === 'response' && !e.done
+  const headers = (m.headers ?? []).map((h) => ({ ...h, enabled: true }))
+  const type = (m.headers ?? []).find((h) => h.key.toLowerCase() === 'content-type')?.value ?? ''
   const tabs = [
     { id: 'headers', label: `Headers (${headers.length})` },
     { id: 'body', label: m.size ? `Body (${m.size} B)` : 'Body' },
@@ -134,10 +135,11 @@ function Detail({ e, busy, onReplay }: { e: MirrorEntry; busy: boolean; onReplay
       ) : (
         <>
       <Tabs tabs={[{ id: 'request', label: 'Request' }, { id: 'response', label: 'Response' }]} active={side} onChange={setSide} />
-      <Tabs tabs={tabs} active={tab} onChange={setPicked} />
+      {!waiting && <Tabs tabs={tabs} active={tab} onChange={setPicked} />}
       <div className="mirror-content">
-        {tab === 'headers' && <HeadersView headers={headers} />}
-        {tab === 'body' && <BodyPane m={m} type={type} />}
+        {waiting && <p className="empty-note pad">Waiting for the response. It will show here as soon as it arrives.</p>}
+        {!waiting && tab === 'headers' && <HeadersView headers={headers} />}
+        {!waiting && tab === 'body' && <BodyPane m={m} type={type} />}
         {tab === 'query' && <HeadersView headers={query} />}
       </div>
         </>

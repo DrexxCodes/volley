@@ -2,6 +2,16 @@
 
 All notable changes to Volley are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-23
+
+### updt
+- Update checks and project links point to the repository's new home at [Drexx-labs/volley](https://github.com/Drexx-labs/volley) ([updater.go](https://github.com/Drexx-labs/volley/blob/main/backend/updater/updater.go))
+- The Code button shows a single icon instead of two ([RequestEditor.tsx](https://github.com/Drexx-labs/volley/blob/main/frontend/src/components/request/RequestEditor.tsx))
+
+### fix
+- Checking for updates said no release was found after the repository moved ([updater.go](https://github.com/Drexx-labs/volley/blob/main/backend/updater/updater.go))
+- Opening the Response tab of a pending request in the port mirror blanked the screen ([MirrorModal.tsx](https://github.com/Drexx-labs/volley/blob/main/frontend/src/components/modals/MirrorModal.tsx))
+
 
 ## [0.3.0] - 2026-12-23
 

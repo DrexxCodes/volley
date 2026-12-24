@@ -5,7 +5,7 @@ Only the latest release receives security fixes.
 
 ## Reporting a vulnerability
 Please do not open a public issue. Use **Security → Report a vulnerability** at
-https://github.com/DrexxCodes/volley/security to report it privately.
+https://github.com/Drexx-labs/volley/security to report it privately.
 
 Include the version, your operating system, steps to reproduce and the impact.
 Remove real tokens and keys from anything you attach. We aim to acknowledge

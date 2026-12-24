@@ -76,7 +76,7 @@ export function RequestEditor({ tab }: { tab: Tab }) {
         <span className="grow" />
         {isHttp && (
           <button type="button" className="btn btn-sm" onClick={() => openModal({ type: 'snippet', tabId: tab.id })}>
-            <Icon name="code" size={14} /> {'</>'} Code
+            <Icon name="code" size={14} /> Code
           </button>
         )}
         <button type="button" className="btn btn-sm" onClick={() => void saveTab(tab.id)} title="Save (Ctrl+S)">

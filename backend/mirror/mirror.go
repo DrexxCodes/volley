@@ -375,6 +375,10 @@ func (m *Mirror) handler(target *url.URL, tr *http.Transport) http.Handler {
 func (m *Mirror) add(e *Entry) {
 	m.mu.Lock()
 	m.nextID++
+	// Never send the page a null list while the response is still pending.
+	if e.Response.Headers == nil {
+		e.Response.Headers = []Header{}
+	}
 	e.ID = m.nextID
 	m.entries = append(m.entries, e)
 	if len(m.entries) > maxEntries {

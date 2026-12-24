@@ -19,8 +19,8 @@ import (
 const (
 	// The website endpoints are used instead of api.github.com, which allows
 	// only 60 anonymous requests an hour per IP address.
-	repoURL  = "https://github.com/DrexxCodes/volley"
-	rawURL   = "https://raw.githubusercontent.com/DrexxCodes/volley"
+	repoURL  = "https://github.com/Drexx-labs/volley"
+	rawURL   = "https://raw.githubusercontent.com/Drexx-labs/volley"
 	sumsName = "SHA256SUMS.txt"
 )
 
@@ -76,6 +76,17 @@ func latest(ctx context.Context) (release, error) {
 		return http.ErrUseLastResponse
 	}}
 	res, err := client.Do(req)
+	// A renamed or transferred repository answers with a redirect to its new
+	// address first, so follow until a tag shows up.
+	for hops := 0; err == nil && hops < 5 && res.StatusCode == http.StatusMovedPermanently; hops++ {
+		res.Body.Close()
+		next, locErr := res.Location()
+		if locErr != nil || next.Scheme != "https" || next.Host != "github.com" {
+			break
+		}
+		req.URL, req.Host = next, ""
+		res, err = client.Do(req)
+	}
 	if err != nil {
 		return r, fmt.Errorf("cannot reach GitHub: %w", err)
 	}
