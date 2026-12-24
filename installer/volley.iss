@@ -33,4 +33,13 @@ Name: "{group}\Volley"; Filename: "{app}\volley.exe"
 Name: "{autodesktop}\Volley"; Filename: "{app}\volley.exe"; Tasks: desktopicon
 
 [Run]
+; Port mirror needs Npcap, whose free licence does not allow bundling it, so
+; the installer sends people to the official download instead.
+Filename: "https://npcap.com/#download"; Description: "Get Npcap from npcap.com (needed to watch a port)"; Flags: shellexec nowait postinstall skipifsilent; Check: NpcapMissing
 Filename: "{app}\volley.exe"; Description: "Launch Volley"; Flags: nowait postinstall
+
+[Code]
+function NpcapMissing: Boolean;
+begin
+  Result := not FileExists(ExpandConstant('{sys}\Npcap\wpcap.dll'));
+end;

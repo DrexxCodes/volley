@@ -3,6 +3,7 @@ import { BACKEND_MISSING, backendAvailable } from './bridge/api'
 import { AppShell } from './components/layout/AppShell'
 import { useTheme } from './hooks/useTheme'
 import { useHotkeys } from './hooks/useHotkeys'
+import { initCloud } from './store/cloud'
 import { useStore } from './store/createStore'
 import { initStreams } from './store/streams'
 import { openDraftTab, tabsStore } from './store/tabs'
@@ -34,6 +35,7 @@ function Ready() {
 
   useEffect(() => {
     initStreams()
+    initCloud()
     void loadWorkspace()
     if (tabsStore.get().tabs.length === 0) openDraftTab()
   }, [])

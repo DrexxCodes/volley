@@ -5,6 +5,7 @@ package history
 import (
 	"os"
 	"path/filepath"
+	"sort"
 	"sync"
 	"time"
 
@@ -99,4 +100,44 @@ func (s *Store) trim() {
 	if s.limit >= 0 && len(s.items) > s.limit {
 		s.items = s.items[:s.limit]
 	}
+}
+
+// Since returns the entries recorded after ts (unix ms), newest first.
+func (s *Store) Since(ts int64) []models.HistoryEntry {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []models.HistoryEntry{}
+	for _, e := range s.items {
+		if e.Timestamp > ts {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// Merge adds entries that are not in the list yet (matched by id), for
+// example entries pulled from another computer. The list stays sorted newest
+// first and capped. It returns how many entries were new.
+func (s *Store) Merge(entries []models.HistoryEntry) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	have := make(map[string]bool, len(s.items))
+	for _, e := range s.items {
+		have[e.ID] = true
+	}
+	added := 0
+	for _, e := range entries {
+		if e.ID == "" || have[e.ID] {
+			continue
+		}
+		have[e.ID] = true
+		s.items = append(s.items, e)
+		added++
+	}
+	if added == 0 {
+		return 0, nil
+	}
+	sort.SliceStable(s.items, func(i, j int) bool { return s.items[i].Timestamp > s.items[j].Timestamp })
+	s.trim()
+	return added, fsutil.WriteJSON(s.path, s.items)
 }

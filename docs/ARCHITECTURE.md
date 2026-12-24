@@ -44,3 +44,13 @@ The one place where a heavy dependency would leak is scripting. `executor` defin
 ## The UI
 
 React with a tiny `useSyncExternalStore` based store (no state library). Folders: `store/` for state, `components/` split by area, `hooks/`, `utils/` for pure helpers, `styles/` for CSS variables and themes. The footer text "Developed by Drexx Technologies" lives in `components/layout/Footer.tsx`.
+
+## Volley Cloud (optional)
+
+Volley still works fully offline. When the user links an account (device code approval in the browser, no password in the app) three things become available, each limited by the plan:
+
+1. **Tunnel**: the agent in `backend/tunnel` opens a WebSocket to the relay edge. A public URL `name.<base domain>` is served by sending each request through that socket to the local port.
+2. **Remote runs**: the app asks a regional worker to time a request from that region.
+3. **Sync**: history and remote results are copied to the account (credentials and scripts removed first) and can be loaded on another computer.
+
+See [CLOUD.md](CLOUD.md) for the components, limits and deployment.

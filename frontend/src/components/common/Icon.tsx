@@ -53,6 +53,7 @@ const PATHS = {
       <path d="M7 7.5h.01M7 16.5h.01" />
     </>
   ),
+  mirror: <path d="M12 3v18M8 7l-5 5 5 5zM16 7l5 5-5 5z" />,
   send: <path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" />,
   save: (
     <>

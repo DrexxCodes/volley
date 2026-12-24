@@ -111,3 +111,13 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
 .run-row { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-bottom: 1px solid var(--border); font-size: 0.92em; }
 .run-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .run-err { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Coloured script editor: see CodeArea */
+.tok-comment { color: var(--muted); font-style: italic; } .tok-kw { color: var(--tok-bool); }
+.tok-type { color: var(--tok-num); } .tok-fn { color: var(--tok-key); }
+.code-wrap { position: relative; }
+.code-wrap .code-area { width: 100%; font-variant-ligatures: none; }
+.code-wrap textarea.code-area { position: relative; background: transparent; color: transparent; caret-color: var(--text); }
+.code-wrap textarea.code-area::placeholder { color: var(--muted); }
+.code-wrap .code-layer { position: absolute; inset: 0; margin: 0; overflow: hidden; resize: none; white-space: pre; pointer-events: none; }
+.code-layer code { display: block; font: inherit; }

@@ -4,6 +4,8 @@
 
 import type {
   AppInfo,
+  CloudSettings,
+  CloudStatus,
   Environment,
   ExportedFile,
   ExportFormat,
@@ -12,11 +14,19 @@ import type {
   ImportFormat,
   ImportSummary,
   LoadConfig,
+  LinkSession,
   LoadResult,
+  MirrorConfig,
+  MirrorEdit,
+  MirrorEntry,
+  MirrorStatus,
   MockConfig,
   MockLog,
   MockStatus,
   OAuth2,
+  Region,
+  RemoteRun,
+  RemoteRunConfig,
   Request,
   ResolvedVariable,
   Response,
@@ -24,7 +34,12 @@ import type {
   RunSummary,
   Settings,
   SnippetLanguage,
+  SyncResult,
   TreeNode,
+  TunnelConfig,
+  TunnelLog,
+  TunnelRules,
+  TunnelStatus,
   UpdateInfo,
 } from '../types/models'
 
@@ -126,6 +141,7 @@ export const api = {
   // Runner and load test. Progress arrives as events (see `events`).
   runCollection: (cfg: RunConfig, runId: string) => call<RunSummary>('RunCollection', cfg, runId),
   runLoadTest: (cfg: LoadConfig, runId: string) => call<LoadResult>('RunLoadTest', cfg, runId),
+  runLoadFlow: (c: LoadConfig, runID: string) => call<LoadResult>('RunLoadFlow', c, runID),
 
   // Mock server.
   getMockConfig: () => call<MockConfig>('GetMockConfig'),
@@ -136,6 +152,16 @@ export const api = {
   getMockLogs: () => call<MockLog[]>('GetMockLogs'),
   clearMockLogs: () => call<void>('ClearMockLogs'),
 
+  // Port mirror.
+  startMirror: (c: MirrorConfig) => call<MirrorStatus>('StartMirror', c),
+  stopMirror: () => call<MirrorStatus>('StopMirror'),
+  mirrorStatus: () => call<MirrorStatus>('MirrorStatus'),
+  mirrorEntries: () => call<MirrorEntry[]>('MirrorEntries'),
+  mirrorEntry: (id: number) => call<MirrorEntry>('MirrorEntry', id),
+  replayMirrorEntry: (id: number) => call<MirrorEntry>('ReplayMirrorEntry', id),
+  replayEditedMirrorEntry: (id: number, e: MirrorEdit) => call<MirrorEntry>('ReplayEditedMirrorEntry', id, e),
+  clearMirror: () => call<void>('ClearMirror'),
+
   // WebSocket and SSE sessions. `id` is chosen by the UI (use the tab id).
   wsConnect: (id: string, req: Request, path: string) => call<void>('WSConnect', id, req, path),
   wsSend: (id: string, message: string, binary: boolean) =>
@@ -143,6 +169,27 @@ export const api = {
   wsClose: (id: string) => call<void>('WSClose', id),
   sseConnect: (id: string, req: Request, path: string) => call<void>('SSEConnect', id, req, path),
   sseClose: (id: string) => call<void>('SSEClose', id),
+
+  // Optional Volley account: link, tunnel, remote regions and sync.
+  cloudStatus: (refresh: boolean) => call<CloudStatus>('CloudStatus', refresh),
+  cloudGetSettings: () => call<CloudSettings>('CloudGetSettings'),
+  cloudSaveSettings: (s: CloudSettings) => call<CloudSettings>('CloudSaveSettings', s),
+  cloudLinkStart: () => call<LinkSession>('CloudLinkStart'),
+  cloudLinkCancel: () => call<void>('CloudLinkCancel'),
+  cloudUnlink: () => call<void>('CloudUnlink'),
+  cloudRegions: () => call<Region[]>('CloudRegions'),
+  tunnelStart: (cfg: TunnelConfig) => call<TunnelStatus>('TunnelStart', cfg),
+  tunnelStop: () => call<TunnelStatus>('TunnelStop'),
+  tunnelStatus: () => call<TunnelStatus>('TunnelStatus'),
+  tunnelUpdateRules: (r: TunnelRules) => call<void>('TunnelUpdateRules', r),
+  tunnelLogs: () => call<TunnelLog[]>('TunnelLogs'),
+  tunnelClearLogs: () => call<void>('TunnelClearLogs'),
+  remoteRun: (req: Request, path: string, cfg: RemoteRunConfig, runId: string) =>
+    call<RemoteRun>('RemoteRun', req, path, cfg, runId),
+  remoteRuns: () => call<RemoteRun[]>('RemoteRuns'),
+  deleteRemoteRun: (id: string) => call<void>('DeleteRemoteRun', id),
+  syncNow: () => call<SyncResult>('SyncNow'),
+  setSyncEnabled: (on: boolean) => call<void>('SetSyncEnabled', on),
 }
 
 // Backend event channels and their payload types:
@@ -150,10 +197,16 @@ export const api = {
 //   loadtest:progress LoadProgress   about once per second during a load test
 //   mock:log          MockLog        every request the mock server receives
 //   stream:event      StreamEvent    WebSocket and SSE session activity
+//   tunnel:status     TunnelStatus   the tunnel changed state or counters
+//   tunnel:log        TunnelLog      one request crossed the tunnel
+//   cloud:linked      string         account link finished ('' on success, else the error)
+//   cloud:synced      SyncResult     a background sync brought new data
 export type EventName =
   | 'update:progress'
   | 'update:installing'
-  | 'runner:progress' | 'loadtest:progress' | 'mock:log' | 'stream:event'
+  | 'runner:progress' | 'loadtest:progress' | 'loadtest:steps' | 'mock:log' | 'stream:event'
+  | 'mirror:entry' | 'mirror:status'
+  | 'tunnel:status' | 'tunnel:log' | 'cloud:linked' | 'cloud:synced'
 
 export function onEvent<T>(name: EventName, cb: (data: T) => void): () => void {
   const rt = window.runtime

@@ -1,0 +1,23 @@
+# .zipexignore: files and folders Zipex leaves out of archives.
+# Syntax is .gitignore-style. See docs/zipexignore.md for the differences.
+
+# Fullstack
+node_modules/
+.next/
+dist/
+build/
+coverage/
+.git/
+.env*
+.cache/
+.turbo/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets (kept out by default)
+*.pem
+*.key
+

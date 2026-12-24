@@ -11,3 +11,8 @@ The single object (`Service`) that Wails binds to the UI. Every exported method 
 Events pushed to the UI: `runner:progress`, `loadtest:progress`, `mock:log`, `stream:event`.
 
 Keep methods thin. Real work belongs in the focused packages. `api_test.go` drives the service end to end the way the UI does.
+
+## Cloud (0.3.0)
+
+- `cloud.go`: account link, settings, regions, tunnel start/stop/status/rules/logs, remote runs. Events `tunnel:status`, `tunnel:log`, `cloud:linked`.
+- `sync.go`: optional sync of history and remote runs, scrubbed of credentials before upload. Event `cloud:synced`.

@@ -1,4 +1,8 @@
+import { useEffect, useState } from 'react'
+import { api, onEvent } from '../../bridge/api'
+import type { MirrorStatus } from '../../types/models'
 import { useStore } from '../../store/createStore'
+import { cloudStore } from '../../store/cloud'
 import { openModal, uiStore } from '../../store/ui'
 import { setActiveEnvironment, updateSettings, workspaceStore } from '../../store/workspace'
 import { Icon } from '../common/Icon'
@@ -15,10 +19,16 @@ function ToolButton({ icon, label, onClick }: { icon: IconName; label: string; o
 }
 
 export function TopBar() {
+  const [mirroring, setMirroring] = useState(false)
+  useEffect(() => {
+    api.mirrorStatus().then((s) => setMirroring(s.running)).catch(() => undefined)
+    return onEvent<MirrorStatus>('mirror:status', (s) => setMirroring(s.running))
+  }, [])
   const settings = useStore(workspaceStore, (s) => s.settings)
   const envs = useStore(workspaceStore, (s) => s.environments)
   const collapsed = useStore(uiStore, (s) => s.sidebarCollapsed)
   const theme = settings.theme
+  const tunnelState = useStore(cloudStore, (s) => s.tunnel.state)
 
   const nextTheme = () => {
     const resolved = theme === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme
@@ -63,6 +73,16 @@ export function TopBar() {
       <ToolButton icon="runner" label="Runner" onClick={() => openModal({ type: 'runner' })} />
       <ToolButton icon="bolt" label="Load Test" onClick={() => openModal({ type: 'loadtest' })} />
       <ToolButton icon="server" label="Mock Server" onClick={() => openModal({ type: 'mock' })} />
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => openModal({ type: 'mirror' })} title="Port mirror">
+        <Icon name="mirror" size={15} />
+        <span className="tb-label">Mirror</span>
+        {mirroring && <span className="dot-live" aria-label="Port mirror running" />}
+      </button>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => openModal({ type: 'remote' })} title="Remote: tunnel and regions">
+        <Icon name="globe" size={15} />
+        <span className="tb-label">Remote</span>
+        {tunnelState === 'online' && <span className="dot-live" aria-label="Tunnel online" />}
+      </button>
       <button
         type="button"
         className="icon-btn"

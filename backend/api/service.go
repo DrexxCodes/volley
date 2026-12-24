@@ -12,14 +12,18 @@ import (
 	"runtime"
 	"sync"
 
+	"volley/backend/cloud"
 	"volley/backend/collections"
 	"volley/backend/environments"
 	"volley/backend/executor"
 	"volley/backend/history"
+	"volley/backend/mirror"
 	"volley/backend/mock"
 	"volley/backend/models"
 	"volley/backend/protocols"
+	"volley/backend/remoteruns"
 	"volley/backend/settings"
+	"volley/backend/tunnel"
 )
 
 // Options configures a Service.
@@ -49,6 +53,7 @@ type Service struct {
 	settings *settings.Store
 	history  *history.Store
 	hub      *protocols.Hub
+	mirror   *mirror.Mirror
 
 	mu sync.RWMutex
 	ws *workspaceStores
@@ -60,6 +65,14 @@ type Service struct {
 
 	runMu sync.Mutex
 	runs  map[string]context.CancelFunc
+
+	// Optional cloud features. All of them stay idle until an account is linked.
+	cloud    *cloud.Client
+	remote   *remoteruns.Store
+	tunMu    sync.Mutex
+	tun      *tunnel.Client
+	tunLogs  []models.TunnelLog
+	stopSync chan struct{}
 }
 
 // New opens the settings, history and the configured workspace.
@@ -76,15 +89,28 @@ func New(o Options) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
+	cl, err := cloud.New(o.ConfigDir, o.Version)
+	if err != nil {
+		return nil, err
+	}
+	rr, err := remoteruns.Open(o.ConfigDir)
+	if err != nil {
+		return nil, err
+	}
 	jar, _ := cookiejar.New(nil)
-	s := &Service{opts: o, settings: st, history: hist, jar: jar, runs: map[string]context.CancelFunc{}}
+	s := &Service{
+		opts: o, settings: st, history: hist, jar: jar, runs: map[string]context.CancelFunc{},
+		cloud: cl, remote: rr, stopSync: make(chan struct{}),
+	}
 	s.hub = protocols.NewHub(func(e models.StreamEvent) { s.emit("stream:event", e) })
+	s.mirror = mirror.New(func(e mirror.Entry) { s.emit("mirror:entry", e) })
 	if err := s.openWorkspace(cur.WorkspaceDir); err != nil {
 		// Fall back to the default workspace so the app still starts.
 		if err2 := s.openWorkspace(o.DefaultWorkspace); err2 != nil {
 			return nil, err
 		}
 	}
+	go s.syncLoop()
 	return s, nil
 }
 
@@ -167,7 +193,14 @@ func (s *Service) AppInfo() models.AppInfo {
 
 // Shutdown stops background work. The app calls it when the window closes.
 func (s *Service) Shutdown() {
+	close(s.stopSync)
+	s.tunMu.Lock()
+	if s.tun != nil {
+		s.tun.Stop()
+	}
+	s.tunMu.Unlock()
 	s.hub.CloseAll()
+	s.mirror.Stop()
 	s.runMu.Lock()
 	for _, c := range s.runs {
 		c()

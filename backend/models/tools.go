@@ -76,7 +76,35 @@ type LoadConfig struct {
 	Request       *Request `json:"request,omitempty"`
 	Concurrency   int      `json:"concurrency"`
 	DurationSec   int      `json:"durationSec"`
-	TotalRequests int      `json:"totalRequests"`
+	TotalRequests int      `json:"totalRequests"` // passes, for a flow
+	// Steps is used by RunLoadFlow: requests run in order as one pass.
+	Steps []Request `json:"steps,omitempty"`
+}
+
+// StepOutcome is what happened to one request of a flow.
+type StepOutcome struct {
+	Iteration    int      `json:"iteration"`
+	User         int      `json:"user"`
+	Step         int      `json:"step"`
+	Name         string   `json:"name"`
+	Method       string   `json:"method"`
+	URL          string   `json:"url"`
+	Status       int      `json:"status"`
+	Ms           float64  `json:"ms"`
+	OK           bool     `json:"ok"`
+	Error        string   `json:"error"`
+	Logs         []string `json:"logs"`
+	RequestBody  string   `json:"requestBody"`
+	ResponseBody string   `json:"responseBody"`
+}
+
+// LoadStep sums up one step of a flow.
+type LoadStep struct {
+	Name   string  `json:"name"`
+	Count  int     `json:"count"`
+	Errors int     `json:"errors"`
+	AvgMs  float64 `json:"avgMs"`
+	P95Ms  float64 `json:"p95Ms"`
 }
 
 // LoadSecond is one bucket of the load test time series.
@@ -116,6 +144,7 @@ type LoadResult struct {
 	ErrorSamples map[string]int `json:"errorSamples"`
 	Series       []LoadSecond   `json:"series"`
 	Cancelled    bool           `json:"cancelled"`
+	Steps        []LoadStep     `json:"steps,omitempty"`
 }
 
 // MockRoute is one route of the local mock server. Path supports :param

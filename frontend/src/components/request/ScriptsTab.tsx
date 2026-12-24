@@ -36,6 +36,7 @@ export function ScriptsTab({ req, update }: { req: Request; update: UpdateReques
         value={req.preScript ?? ''}
         onChange={(v) => update((r) => ({ ...r, preScript: v }))}
         minHeight={150}
+        language="ts"
         ariaLabel="Pre-request script"
         placeholder={"volley.request.headers['X-Time'] = String(Date.now())"}
       />
@@ -44,6 +45,7 @@ export function ScriptsTab({ req, update }: { req: Request; update: UpdateReques
         value={req.postScript ?? ''}
         onChange={(v) => update((r) => ({ ...r, postScript: v }))}
         minHeight={150}
+        language="ts"
         ariaLabel="Post-response script"
         placeholder={"volley.test('status is 200', () => volley.expect(volley.response.status).toBe(200))"}
       />

@@ -7,9 +7,11 @@ import { EnvironmentsModal } from './EnvironmentsModal'
 import { FolderSettingsModal } from './FolderSettingsModal'
 import { ImportModal } from './ImportModal'
 import { LoadTestModal } from './LoadTestModal'
+import { MirrorModal } from './MirrorModal'
 import { MockModal } from './MockModal'
 import { PromptDialog } from './PromptDialog'
 import { RunnerModal } from './RunnerModal'
+import { RemoteModal } from '../remote/RemoteModal'
 import { SaveRequestModal } from './SaveRequestModal'
 import { SchemaModal } from './SchemaModal'
 import { SettingsModal } from './SettingsModal'
@@ -31,6 +33,10 @@ function renderModal(m: ModalState, close: () => void) {
       return <LoadTestModal path={m.path} tabId={m.tabId} onClose={close} />
     case 'mock':
       return <MockModal onClose={close} />
+    case 'mirror':
+      return <MirrorModal onClose={close} />
+    case 'remote':
+      return <RemoteModal tab={m.tab} onClose={close} />
     case 'folder':
       return <FolderSettingsModal path={m.path} onClose={close} />
     case 'saveRequest':

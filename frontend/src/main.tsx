@@ -6,6 +6,7 @@ import './styles/components.css'
 import './styles/request.css'
 import './styles/response.css'
 import './styles/modals.css'
+import './styles/remote.css'
 
 const el = document.getElementById('root')
 if (el) createRoot(el).render(<App />)

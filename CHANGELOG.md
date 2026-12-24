@@ -2,6 +2,48 @@
 
 All notable changes to Volley are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+
+## [0.3.0] - 2026-12-23
+
+### feat
+
+- Remote server: a public URL for your local server with an auto generated or chosen name, API key, IP allowlist, allowed methods, CORS, extra headers, user agent and timeout, with a live traffic log ([backend/tunnel/](https://github.com/DrexxCodes/volley/tree/main/backend/tunnel), [frontend/src/components/remote/](https://github.com/DrexxCodes/volley/tree/main/frontend/src/components/remote))
+- Run from regions: timed requests (DNS, connect, TLS, first byte, total) from regional workers ([cloud/relay/worker/](https://github.com/DrexxCodes/volley/tree/main/cloud/relay/worker))
+- Three pricing tiers (Free, Pro, Scale) whose limits the super admin can edit ([backend/cloud/plan/](https://github.com/DrexxCodes/volley/tree/main/backend/cloud/plan), [cloud/supabase/](https://github.com/DrexxCodes/volley/tree/main/cloud/supabase))
+- Account link by device code and optional cloud sync of history and remote runs, with credentials removed before upload ([backend/cloud/](https://github.com/DrexxCodes/volley/tree/main/backend/cloud), [backend/api/sync.go](https://github.com/DrexxCodes/volley/blob/main/backend/api/sync.go))
+- Cloud website with sign up, pricing, device approval, user dashboard, Paystack billing and a super admin area for plans, users, tunnels, regions and the audit log ([cloud/web/](https://github.com/DrexxCodes/volley/tree/main/cloud/web))
+- Development regions and a local relay for testing workers (`make dev-relay`) ([cloud/relay/](https://github.com/DrexxCodes/volley/tree/main/cloud/relay))
+
+
+- Port mirror: watch a port on your machine without changing your app, and see each request and response with method, headers, body, query and timing ([backend/mirror/](https://github.com/DrexxCodes/volley/tree/main/backend/mirror), [MirrorModal.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/modals/MirrorModal.tsx))
+- Forward mode for the port mirror, to record requests to a machine on your LAN or from other devices ([mirror.go](https://github.com/DrexxCodes/volley/blob/main/backend/mirror/mirror.go))
+- Replay a captured request as it was, or edit its method, path, headers and body first ([mirror.go](https://github.com/DrexxCodes/volley/blob/main/backend/mirror/mirror.go), [mirror.go](https://github.com/DrexxCodes/volley/blob/main/backend/api/mirror.go))
+- Load test builder: multi-step flows where one full pass counts as one, with params, headers, body, auth and value extraction per step, and passes per virtual user with fresh cookies ([LoadTestModal.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/modals/LoadTestModal.tsx), [LoadStepEditor.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/modals/LoadStepEditor.tsx), [flow.go](https://github.com/DrexxCodes/volley/blob/main/backend/loadtest/flow.go), [flow.go](https://github.com/DrexxCodes/volley/blob/main/backend/api/flow.go))
+- TypeScript scripts before and after each load test request. Types are stripped, not checked ([loadScript.ts](https://github.com/DrexxCodes/volley/blob/main/frontend/src/utils/loadScript.ts))
+- Live feed of load test requests with bodies, errors and script logs, and a summary for each step ([LoadOutcomes.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/modals/LoadOutcomes.tsx))
+- Import a load test flow from pasted or dropped JSON, and export it ([flowFile.ts](https://github.com/DrexxCodes/volley/blob/main/frontend/src/utils/flowFile.ts))
+- TypeScript colouring in script editors as you type ([CodeArea.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/common/CodeArea.tsx), [highlight.ts](https://github.com/DrexxCodes/volley/blob/main/frontend/src/utils/highlight.ts))
+
+### updt
+- History can be listed since a time and merged from the cloud ([backend/history/history.go](https://github.com/DrexxCodes/volley/blob/main/backend/history/history.go))
+- Remote button with a live status dot in the top bar ([frontend/src/components/layout/TopBar.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/layout/TopBar.tsx))
+- Makefile targets `test-cloud`, `dev-relay` and `dev-web`,  blueprint
+- Load test results use labelled charts for throughput, time per pass and failures, with a plain summary and hover details ([LoadChart.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/modals/LoadChart.tsx))
+- A load test can start from a typed URL, without a saved request ([LoadStepEditor.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/modals/LoadStepEditor.tsx))
+- Load test scripts, assertions and extracted values now run; variables they set last for one pass and are not saved ([flow.go](https://github.com/DrexxCodes/volley/blob/main/backend/api/flow.go))
+- The port mirror panels can be resized by dragging ([MirrorModal.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/modals/MirrorModal.tsx))
+- Mirror button with a live status dot in the top bar ([TopBar.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/layout/TopBar.tsx))
+- The Windows setup offers the official Npcap download when Npcap is missing. Watching a port needs it ([volley.iss](https://github.com/DrexxCodes/volley/blob/main/installer/volley.iss))
+
+### chore
+- Added `sucrase` to strip TypeScript types ([package.json](https://github.com/DrexxCodes/volley/blob/main/frontend/package.json))
+- Tests for the port mirror and multi-step load tests ([mirror_test.go](https://github.com/DrexxCodes/volley/blob/main/backend/mirror/mirror_test.go), [watch_test.go](https://github.com/DrexxCodes/volley/blob/main/backend/mirror/watch_test.go), [flow_test.go](https://github.com/DrexxCodes/volley/blob/main/backend/api/flow_test.go))
+
+### remov
+- The single-request picker in the load test window, replaced by the step builder. Saved requests can still be added as steps ([LoadTestModal.tsx](https://github.com/DrexxCodes/volley/blob/main/frontend/src/components/modals/LoadTestModal.tsx))
+
+
+
 ## [0.2.1] - 2026-12-21
 
 ### fix

@@ -366,6 +366,7 @@ export interface LoadConfig {
   concurrency: number
   durationSec: number // 0 = no time limit
   totalRequests: number // 0 = no count limit
+  steps?: Request[]
 }
 
 export interface LoadSecond {
@@ -402,6 +403,7 @@ export interface LoadResult {
   errorSamples: Record<string, number>
   series: LoadSecond[]
   cancelled: boolean
+  steps?: LoadStep[]
 }
 
 export interface MockRoute {
@@ -458,4 +460,233 @@ export interface UpdateInfo {
   available: boolean
   notes: string
   url: string
+}
+
+// ---- Cloud account, tunnel and remote regions (mirror of backend/models/cloud.go)
+
+// -1 means unlimited.
+export interface PlanLimits {
+  max_tunnels: number
+  max_reserved_names: number
+  custom_subdomain: boolean
+  requests_per_minute: number
+  requests_per_day: number
+  bandwidth_mb_per_day: number
+  max_body_mb: number
+  max_timeout_sec: number
+  idle_timeout_min: number
+  max_session_hours: number
+  access_rules: boolean
+  regions: string[]
+  worker_runs_per_day: number
+  worker_max_requests: number
+  worker_concurrency: number
+  data_retention_days: number
+  cloud_sync: boolean
+  sync_storage_mb: number
+}
+
+export interface TunnelRules {
+  apiKeyHeader: string
+  apiKey: string
+  addHeaders: KeyValue[]
+  removeHeaders: string[]
+  userAgent: string
+  timeoutSec: number
+  allowedMethods: string[]
+  allowedIps: string[]
+  cors: boolean
+  hostHeader: string
+}
+
+export interface TunnelConfig {
+  port: number
+  name: string
+  rules: TunnelRules
+}
+
+export type TunnelState = 'idle' | 'connecting' | 'online' | 'reconnecting' | 'error'
+
+export interface TunnelStatus {
+  state: TunnelState
+  name: string
+  url: string
+  port: number
+  since: number
+  requests: number
+  bytesIn: number
+  bytesOut: number
+  error?: string
+}
+
+export interface TunnelLog {
+  time: number
+  method: string
+  path: string
+  status: number
+  durationMs: number
+  bytesIn: number
+  bytesOut: number
+  remoteIp: string
+  blocked?: boolean
+  error?: string
+}
+
+export interface CloudStatus {
+  linked: boolean
+  offline: boolean
+  email: string
+  planSlug: string
+  planName: string
+  limits: PlanLimits
+  baseUrl: string
+  relayUrl: string
+  syncEnabled: boolean
+  lastSync: number
+  devAccess: boolean
+  error?: string
+  linkInFlight: boolean
+}
+
+export interface CloudSettings {
+  baseUrl: string
+  relayUrl: string
+  syncEnabled: boolean
+}
+
+export interface LinkSession {
+  userCode: string
+  verifyUrl: string
+  expiresIn: number
+}
+
+export interface Region {
+  slug: string
+  name: string
+  country: string
+  allowed: boolean
+  isDev: boolean
+  online: boolean
+}
+
+export interface RemoteRunConfig {
+  regions: string[]
+  repeat: number
+  concurrency: number
+}
+
+export interface RemoteTiming {
+  dns: number
+  connect: number
+  tls: number
+  ttfb: number
+  total: number
+}
+
+export interface RemoteRegionResult {
+  region: string
+  status: number
+  error?: string
+  remoteIp: string
+  samples: RemoteTiming[]
+  minMs: number
+  avgMs: number
+  p95Ms: number
+  maxMs: number
+  failures: number
+  headers: KeyValue[]
+  body: string
+  bodyCutOff: boolean
+}
+
+export interface RemoteRun {
+  id: string
+  time: number
+  method: string
+  url: string
+  results: RemoteRegionResult[]
+  updatedAt: number
+}
+
+export interface SyncResult {
+  pushed: number
+  pulled: number
+  at: number
+  capped: boolean
+  disabled: boolean
+}
+
+// Port mirror (backend/mirror).
+export interface MirrorConfig {
+  watch: boolean
+  targetHost: string
+  targetPort: number
+  https: boolean
+  listenPort: number
+  lan: boolean
+}
+
+export interface MirrorStatus {
+  running: boolean
+  urls: string[]
+  target: string
+  watch: boolean
+  error: string
+}
+
+export interface MirrorMessage {
+  headers: { key: string; value: string }[]
+  body: string
+  binary: boolean
+  truncated: boolean
+  size: number
+}
+
+export interface MirrorEdit {
+  method: string
+  uri: string
+  headers: { key: string; value: string }[]
+  body: string
+  keepBody: boolean
+}
+
+export interface MirrorEntry {
+  id: number
+  replayOf: number
+  time: number
+  client: string
+  method: string
+  uri: string
+  proto: string
+  done: boolean
+  status: number
+  error: string
+  waitMs: number
+  totalMs: number
+  request: MirrorMessage
+  response: MirrorMessage
+}
+
+export interface LoadStep {
+  name: string
+  count: number
+  errors: number
+  avgMs: number
+  p95Ms: number
+}
+
+export interface StepOutcome {
+  iteration: number
+  user: number
+  step: number
+  name: string
+  method: string
+  url: string
+  status: number
+  ms: number
+  ok: boolean
+  error: string
+  logs: string[] | null
+  requestBody: string
+  responseBody: string
 }

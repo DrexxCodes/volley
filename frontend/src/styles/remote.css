@@ -1,0 +1,19 @@
+/* Remote window: tunnel, regions and account. */
+.remote-body { padding-top: 14px; }
+.plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 24px; }
+.plan-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: 0.92em; }
+.link-box { border: 1px solid var(--border-strong); border-radius: 10px; padding: 14px; background: var(--raised); }
+.link-code { font-size: 1.8em; letter-spacing: 0.12em; font-weight: 700; color: var(--primary-bright); }
+.tunnel-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; }
+.rule-block { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.rule-block.locked { opacity: 0.6; }
+.region-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: 16px; cursor: pointer; }
+.region-chip.locked { opacity: 0.5; cursor: not-allowed; }
+.region-name { text-transform: uppercase; min-width: 48px; }
+.timing-table { display: grid; grid-template-columns: 32px repeat(5, 1fr); gap: 2px 10px; }
+.contents { display: contents; }
+.clickable { cursor: pointer; }
+.clickable:hover { background: var(--hover); }
+.adv summary { cursor: pointer; }
+.adv-body { padding-top: 8px; }
+.dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(60, 200, 120, 0.2); margin-left: 2px; }

@@ -44,3 +44,7 @@ UI -> api.Service.SendRequest
 - Every package has tests next to it, except `scripting`, which is covered by `prelude.test.mjs` and needs the goja module to build.
 
 Run the Go tests with `make test-go` from the project root.
+
+## Cloud packages (0.3.0)
+
+`cloud/` (account client, sync, plan helpers), `tunnel/` (agent and wire protocol) and `remoteruns/` (saved remote results). All are optional at runtime: with no linked account Volley behaves exactly as before.

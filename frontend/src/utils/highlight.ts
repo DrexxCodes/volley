@@ -137,3 +137,13 @@ export function jsonError(text: string): string | null {
     return msg
   }
 }
+
+// TypeScript for the script boxes. A light tokenizer, not a parser: regex
+// literals and code inside ${} in template strings are not picked apart.
+export function tokenizeScript(text: string): Seg[] {
+  const re =
+    /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\[\s\S]|[^`\\])*`?)|\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|try|catch|finally|throw|typeof|instanceof|in|of|as|type|interface|extends|class|await|async|this|delete|default)\b|\b(true|false|null|undefined|NaN)\b|\b(string|number|boolean|any|unknown|void|never|object|Record|Array)\b|\b(volley|console|JSON|Math|Date|String|Number|Object)\b|\b(\d+(?:\.\d+)?)\b|([A-Za-z_$][\w$]*)(?=\s*\()|([A-Za-z_$][\w$]*)/g
+  const classes = ['tok-comment', 'tok-str', 'tok-kw', 'tok-null', 'tok-type', 'tok-type', 'tok-num', 'tok-fn']
+  // The last group only swallows other names, so digits in them stay plain.
+  return scan(text, re, (m) => classes.find((_, i) => m[i + 1] !== undefined) ?? '')
+}

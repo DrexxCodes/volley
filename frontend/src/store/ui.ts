@@ -10,6 +10,8 @@ export type ModalState =
   | { type: 'runner'; path?: string }
   | { type: 'loadtest'; path?: string; tabId?: string }
   | { type: 'mock' }
+  | { type: 'mirror' }
+  | { type: 'remote'; tab?: 'tunnel' | 'regions' | 'account' }
   | { type: 'folder'; path: string }
   | { type: 'saveRequest'; tabId: string; closeAfter?: boolean }
   | { type: 'schema'; text: string }
